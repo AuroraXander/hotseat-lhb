@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+.env
+
+# SQLite 的临时文件，不要提交
+data/*.sqlite-shm
+data/*.sqlite-wal
+
+# 演示库 data/lhb.sqlite 默认随仓库提供（12 个交易日样例数据）。
+# 想要空库起步，删掉它再启动即可。

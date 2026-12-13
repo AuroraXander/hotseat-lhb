@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HotSeat · 龙虎榜席位识别</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="top">
+  <div class="brand"><b>HotSeat</b> 龙虎榜席位识别
+    <span>席位 → 游资 · 一键认人</span></div>
+  <div class="tools">
+    <select id="dateSel" title="交易日"></select>
+    <button class="btn" id="btnSync">抓当日</button>
+    <button class="btn" id="btnSync5">补 5 日</button>
+    <span class="meta" id="meta"></span>
+  </div>
+</div>
+
+<div class="kpi" id="kpiBar"></div>
+
+<main>
+  <section class="card">
+    <div class="card-hd">
+      <span class="t">当日榜单<em>DAILY BILLBOARD</em></span>
+      <span class="stat" id="listStat"></span>
+      <span class="sp"></span>
+      <input id="search" placeholder="代码 / 名称" style="width:150px">
+      <select id="forceSel" title="按资金势力筛选"></select>
+      <select id="styleSel" title="按打法风格筛选"></select>
+    </div>
+    <div class="body2">
+      <div class="list" id="list"></div>
+      <div class="detail" id="detail">
+        <div class="empty">左侧选择一只票，右边看买五卖五<br><br>
+          席位后面跟着金色名字 = 已识别出游资</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="tabbar" id="tabbar">
+      <button data-tab="ident" class="on">一键识别<em id="identBadge"></em></button>
+      <button data-tab="flow">资金流向</button>
+      <button data-tab="stats">席位画像</button>
+      <button data-tab="alias">别名库</button>
+      <span class="sp">
+        <button class="btn mini" id="btnExport">导出别名</button>
+        <input type="file" id="fileImport" accept=".json" hidden>
+        <button class="btn mini" id="btnImport">导入别名</button>
+      </span>
+    </div>
+
+    <div class="pane" id="pane-ident">
+      <div class="ident-top">
+        <button class="btn gold" id="btnIdentify">开始识别</button>
+        <span class="hint" style="margin:0">把当日未标注席位，用内置库 + 归一化规则匹配一遍</span>
+        <span class="sp" style="margin-left:auto"></span>
+        <span class="n" id="identStat"></span>
+      </div>
+      <div id="identBody" class="scroll" style="max-height:376px">
+        <div class="hint">点「开始识别」后，这里会给出：① 可直接采纳的匹配 ② 需要你认领的高频席位</div>
+      </div>
+    </div>
+
+    <div class="pane" id="pane-flow" hidden>
+      <div class="hint">当日已识别的游资按资金聚合：谁买、谁卖、买了哪几只票</div>
+      <div class="flow-grid" id="flowBody"></div>
+    </div>
+
+    <div class="pane" id="pane-stats" hidden>
+      <div class="hint">只统计买入方向；T+1/T+2 为东财给的复权涨幅均值；赔率 = 平均盈利 / |平均亏损|，≥2 才算高赔率</div>
+      <div id="statsBody" class="scroll" style="max-height:376px"></div>
+    </div>
+
+    <div class="pane" id="pane-alias" hidden>
+      <div class="ident-top">
+        <input id="aliasSearch" placeholder="搜索营业部 / 别名" style="width:220px">
+        <select id="aliasPol" style="width:130px">
+          <option value="all">全部极性</option>
+          <option value="1">正向</option>
+          <option value="0">中性</option>
+          <option value="-1">反向</option>
+        </select>
+        <span class="n" id="aliasStat"></span>
+      </div>
+      <div class="ident-top" style="gap:6px">
+        <input id="newSeat" placeholder="营业部全称" style="flex:1;min-width:220px">
+        <input id="newAlias" placeholder="游资名号" style="width:120px">
+        <select id="newForce" style="width:130px"></select>
+        <select id="newPol" style="width:110px">
+          <option value="1">正向</option>
+          <option value="0">中性</option>
+          <option value="-1">反向</option>
+        </select>
+        <button class="btn gold mini" id="btnAddAlias">新增</button>
+      </div>
+      <div id="aliasBody" class="scroll" style="max-height:376px"></div>
+    </div>
+  </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
