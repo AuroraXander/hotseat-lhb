@@ -1,13 +1,20 @@
 # HotSeat · 龙虎榜席位识别
 
-把「这一排营业部到底是谁」这件事，从人工记忆变成一次点击。
+[![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Seats](https://img.shields.io/badge/席位库-109%20席%20%2F%2056%20名号-d4af37)](alias_seed.py)
+
+**把「这一排营业部到底是谁」这件事，从人工记忆变成一次点击。**
 
 交易所自 2017 年起不再给龙虎榜席位打个人标签，只显示券商 + 地段。想知道今天买三那个
 `国泰海通 · 上海长宁区江苏路` 是章盟主还是谁，只能靠老手的记忆和盘后翻帖子。
 **HotSeat 把这件事自动化了：席位 → 游资，一键认人。**
 
-这是一个独立可运行的小项目：一个 Flask 服务 + 一个 SQLite 文件 + 一个静态页面，
-不依赖任何商业数据终端，装完 `pip install -r requirements.txt` 就能跑。
+一个 Flask 服务 + 一个 SQLite 文件 + 一个静态页面，不依赖任何商业数据终端，
+`pip install -r requirements.txt` 就能跑。Windows 双击 `run.bat`，浏览器自己弹出来。
+
+当日 650 个席位里，**约 65% 能直接标出是谁**；剩下的进「待认领池」，按资金量排好等你认。
 
 ![界面](docs/screenshot.png)
 
