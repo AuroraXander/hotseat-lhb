@@ -5,16 +5,14 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Seats](https://img.shields.io/badge/席位库-109%20席%20%2F%2056%20名号-d4af37)](alias_seed.py)
 
-**把「这一排营业部到底是谁」这件事，从人工记忆变成一次点击。**
+交易所自 2017 年起不再给龙虎榜席位打个人标签，只披露券商和营业部地段。想知道今天买三那个
+`国泰海通 · 上海长宁区江苏路` 是谁，只能靠记忆和盘后翻帖。
 
-交易所自 2017 年起不再给龙虎榜席位打个人标签，只显示券商 + 地段。想知道今天买三那个
-`国泰海通 · 上海长宁区江苏路` 是章盟主还是谁，只能靠老手的记忆和盘后翻帖子。
-**HotSeat 把这件事自动化了：席位 → 游资，一键认人。**
+HotSeat 把这一步自动化。内置 109 条游资 / 机构 / 量化席位名录，用三层名称归一化把营业部全称
+还原成名号——当日 650 个席位里约 **65%** 可以直接标注，其余进入待认领池，按资金量排序。
 
-一个 Flask 服务 + 一个 SQLite 文件 + 一个静态页面，不依赖任何商业数据终端，
-`pip install -r requirements.txt` 就能跑。Windows 双击 `run.bat`，浏览器自己弹出来。
-
-当日 650 个席位里，**约 65% 能直接标出是谁**；剩下的进「待认领池」，按资金量排好等你认。
+一个 Flask 服务 + 一个 SQLite 文件 + 一个静态页面，不依赖商业数据终端。
+`pip install -r requirements.txt && python app.py --sync 10` 拉起最近 10 个交易日；Windows 双击 `run.bat`。
 
 ![界面](docs/screenshot.png)
 
