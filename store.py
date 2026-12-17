@@ -167,20 +167,57 @@ class Store:
 
     # ---------------- 种子 ----------------
     def seed(self):
-        """写入内置席位库；已存在的保留用户改过的内容（INSERT OR IGNORE）。"""
+        """写入内置席位库。
+
+        alias_seed.py 是名录唯一权威源：种子条目每次启动按源覆盖
+        （alias / tier / polarity / style_tag / force_tag / note），
+        否则改了 alias_seed 里的势力归属，老库永远不生效。
+        source 非 seed（用户手工录入或改过）的条目一律不动。
+        """
         ts = now_str()
         added = 0
         with _lock, self.conn:
             for r in alias_seed.rows():
                 cur = self.conn.execute(
-                    'INSERT OR IGNORE INTO alias (seat_name, alias, tier, polarity, verified,'
+                    'INSERT INTO alias (seat_name, alias, tier, polarity, verified,'
                     ' style_tag, force_tag, note, source, updated_at)'
-                    ' VALUES (?,?,?,?,?,?,?,?,?,?)',
+                    ' VALUES (?,?,?,?,?,?,?,?,?,?)'
+                    " ON CONFLICT(seat_name) DO UPDATE SET"
+                    "  alias=excluded.alias, tier=excluded.tier, polarity=excluded.polarity,"
+                    "  style_tag=excluded.style_tag, force_tag=excluded.force_tag,"
+                    "  note=excluded.note, updated_at=excluded.updated_at"
+                    " WHERE alias.source='seed'",
                     (r['seat_name'], r['alias'], r['tier'], r['polarity'], r['verified'],
                      r['style_tag'], r['force_tag'], r['note'], 'seed', ts))
                 added += cur.rowcount
         self._index = None
+        self.relabel()
         return added
+
+    def relabel(self):
+        """按 alias 表回刷 lhb_seat 的历史标注。
+
+        名录（alias_seed.py）改过一次归属/极性后，已经落库的历史席位行不会自动变；
+        不回刷就会出现「下拉里是新势力，列表里还是旧标签」的错乱。
+        """
+        sub_alias = "(SELECT a.alias FROM alias a WHERE a.seat_name=lhb_seat.seat_name)"
+        sub_pol = "(SELECT a.polarity FROM alias a WHERE a.seat_name=lhb_seat.seat_name)"
+        sub_sty = "(SELECT a.style_tag FROM alias a WHERE a.seat_name=lhb_seat.seat_name)"
+        sub_force = "(SELECT a.force_tag FROM alias a WHERE a.seat_name=lhb_seat.seat_name)"
+        sql = (
+            "UPDATE lhb_seat SET alias=%s, polarity=%s, style_tag=%s, force_tag=%s"
+            " WHERE seat_name IN (SELECT seat_name FROM alias)"
+            "   AND (alias IS NOT %s OR polarity IS NOT %s"
+            "        OR style_tag IS NOT %s OR force_tag IS NOT %s)"
+            % (sub_alias, sub_pol, sub_sty, sub_force,
+               sub_alias, sub_pol, sub_sty, sub_force)
+        )
+        with _lock, self.conn:
+            cur = self.conn.execute(sql)
+            n = cur.rowcount
+        if n:
+            self._index = None
+        return n
 
     # ---------------- 写入 ----------------
     def save_day(self, day, details, seats):
