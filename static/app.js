@@ -233,16 +233,37 @@
     return out;
   }
 
+  /** 关键词命中席位：返回 {code: ['陈小群', '银河大连黄河路']}；游资名优先，其次营业部短名 */
+  function seatHitMap(q) {
+    var map = {};
+    if (!q) return map;
+    S.seats.forEach(function (s) {
+      var al = (s.alias || '').toLowerCase();
+      var nm = (s.seat_name || '').toLowerCase();
+      var label = '';
+      if (al && al.indexOf(q) >= 0) label = s.alias;
+      else if (nm && nm.indexOf(q) >= 0) label = shortSeat(s.seat_name);
+      if (!label) return;
+      if (!map[s.code]) map[s.code] = [];
+      if (map[s.code].indexOf(label) < 0 && map[s.code].length < 8) map[s.code].push(label);
+    });
+    return map;
+  }
+
   function renderList() {
     var box = $('list');
     var q = S.q.trim().toLowerCase();
     var agg = matchAgg();
+    var seatHit = seatHitMap(q);
     // 一只票可能因多条上榜原因重复出现，列表按代码合并
     var seenCode = {};
     var rows = S.rows.filter(function (r) {
       if (seenCode[r.code]) return false;
       seenCode[r.code] = 1;
-      if (q && (r.code.indexOf(q) < 0 && (r.name || '').toLowerCase().indexOf(q) < 0)) return false;
+      if (q) {
+        var bySelf = r.code.indexOf(q) >= 0 || (r.name || '').toLowerCase().indexOf(q) >= 0;
+        if (!bySelf && !seatHit[r.code]) return false;
+      }
       if (agg) return !!agg[r.code];
       return true;
     });
@@ -253,7 +274,9 @@
       });
     }
     if (!rows.length) {
-      box.innerHTML = '<div class="empty">该筛选下没有票</div>';
+      box.innerHTML = '<div class="empty">' + (q
+        ? '当天没有匹配「' + esc(S.q.trim()) + '」的票或席位'
+        : '该筛选下没有票') + '</div>';
       return;
     }
     box.innerHTML = rows.map(function (r) {
@@ -264,9 +287,22 @@
         tags += '<span class="st" style="color:' + clr(r.change_pct) + '">' + pct(r.change_pct) + '</span>';
       }
       var who = aliasesOf(r.code, agg);
+      /* 搜索命中名号时把它顶到前面，否则被 slice(0,2) 截掉，看不出为什么这只票被搜出来 */
+      if (q && seatHit[r.code] && who.length) {
+        who = who.slice().sort(function (a, b) {
+          return (seatHit[r.code].indexOf(a) >= 0 ? 0 : 1) - (seatHit[r.code].indexOf(b) >= 0 ? 0 : 1);
+        });
+      }
       if (who.length) {
         tags += '<span class="st" style="color:#e8c766;border-color:#6b5522">' +
           esc(who.slice(0, 2).join('·')) + '</span>';
+      }
+      // 关键词命中的是席位/游资而不是票本身时，标出来是哪一路（已有的名号标签不重复打）
+      var hit = seatHit[r.code];
+      var bySelf = q && (r.code.indexOf(q) >= 0 || (r.name || '').toLowerCase().indexOf(q) >= 0);
+      if (hit && !bySelf && who.slice(0, 2).join('·').toLowerCase().indexOf(q) < 0) {
+        tags += '<span class="st" style="color:#9fb8ff;border-color:#2f4a7a">' +
+          esc(hit.slice(0, 1).join('')) + ' 席</span>';
       }
       return '<div class="item' + (r.code === S.sel ? ' on' : '') + '" data-code="' + esc(r.code) + '"' +
         ' title="' + esc(r.reason || '') + '">' +
@@ -643,7 +679,17 @@
   /* ---------------- UI 绑定 ---------------- */
   function bindUI() {
     $('dateSel').onchange = function () { S.date = this.value; loadDay(S.date); };
-    $('search').oninput = function () { S.q = this.value; renderList(); };
+    $('search').oninput = function () {
+      S.q = this.value;
+      renderList();
+      // 搜到只剩一只票时直接选中，省一次点击
+      var items = $('list').querySelectorAll('.item');
+      if (items.length === 1) {
+        S.sel = items[0].getAttribute('data-code');
+        renderList();
+        renderDetail();
+      }
+    };
     $('forceSel').onchange = function () { S.force = this.value; onFilterChange(); };
     $('styleSel').onchange = function () { S.style = this.value; onFilterChange(); };
 
