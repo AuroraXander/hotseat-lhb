@@ -3,12 +3,12 @@
 [![Python](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![Seats](https://img.shields.io/badge/席位库-119%20席%20%2F%2058%20名号-d4af37)](alias_seed.py)
+[![Seats](https://img.shields.io/badge/席位库-127%20席%20%2F%2065%20名号-d4af37)](alias_seed.py)
 
 交易所自 2017 年起不再给龙虎榜席位打个人标签，只披露券商和营业部地段。想知道今天买三那个
 `国泰海通 · 上海长宁区江苏路` 是谁，只能靠记忆和盘后翻帖。
 
-HotSeat 把这一步自动化。内置 119 条游资 / 机构 / 量化席位名录，用三层名称归一化把营业部全称
+HotSeat 把这一步自动化。内置 127 条游资 / 机构 / 量化席位名录，用三层名称归一化把营业部全称
 还原成名号——当日 650 个席位里约 **62–65%** 可以直接标注，其余进入待认领池，按资金量排序。
 
 一个 Flask 服务 + 一个 SQLite 文件 + 一个静态页面，不依赖商业数据终端。
